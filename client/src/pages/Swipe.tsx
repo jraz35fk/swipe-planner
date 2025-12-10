@@ -24,15 +24,26 @@ import {
 export default function Swipe() {
   const { user, loading: authLoading, isAuthenticated } = useAuth();
   const [activeGroupId, setActiveGroupId] = useState<number | undefined>();
+  const [demoMode, setDemoMode] = useState(() => {
+    return localStorage.getItem('swipe-planner-demo') === 'true';
+  });
+
+  const canAccess = isAuthenticated || demoMode;
 
   const { data: places, isLoading: placesLoading, refetch } = trpc.places.getForSwiping.useQuery(
     { limit: 20 },
-    { enabled: isAuthenticated }
+    { enabled: canAccess }
   );
 
   const { data: groups } = trpc.groups.list.useQuery(undefined, {
-    enabled: isAuthenticated,
+    enabled: isAuthenticated, // Groups only for logged-in users
   });
+
+  const enableDemoMode = () => {
+    localStorage.setItem('swipe-planner-demo', 'true');
+    setDemoMode(true);
+    toast.success('Demo mode enabled! Swipes won\'t be saved.');
+  };
 
   const recordSwipe = trpc.swipes.record.useMutation({
     onSuccess: (data) => {
@@ -49,6 +60,16 @@ export default function Swipe() {
   });
 
   const handleSwipe = (placeId: string, direction: 'left' | 'right' | 'superlike') => {
+    if (demoMode && !isAuthenticated) {
+      // In demo mode, just show a toast instead of saving
+      const messages = {
+        left: 'Passed!',
+        right: 'Liked! (Sign in to save)',
+        superlike: '⭐ Super Liked! (Sign in to save)',
+      };
+      toast(messages[direction]);
+      return;
+    }
     recordSwipe.mutate({ placeId, direction, groupId: activeGroupId });
   };
 
@@ -60,7 +81,7 @@ export default function Swipe() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!canAccess) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 flex flex-col items-center justify-center p-4">
         <div className="text-center space-y-6">
@@ -69,12 +90,24 @@ export default function Swipe() {
           <p className="text-slate-400 max-w-md">
             Discover amazing places in Baltimore. Swipe right to like, left to pass, or up to super like!
           </p>
-          <Button
-            onClick={() => window.location.href = getLoginUrl()}
-            className="bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-900 font-bold hover:from-amber-600 hover:to-yellow-600"
-          >
-            Sign In to Start Swiping
-          </Button>
+          <div className="flex flex-col gap-3">
+            <Button
+              onClick={() => window.location.href = getLoginUrl()}
+              className="bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-900 font-bold hover:from-amber-600 hover:to-yellow-600"
+            >
+              Sign In to Start Swiping
+            </Button>
+            <Button
+              onClick={enableDemoMode}
+              variant="outline"
+              className="border-amber-500/50 text-amber-400 hover:bg-amber-500/10"
+            >
+              Try Demo Mode
+            </Button>
+          </div>
+          <p className="text-xs text-slate-500">
+            Demo mode lets you browse without signing in. Swipes won't be saved.
+          </p>
         </div>
       </div>
     );

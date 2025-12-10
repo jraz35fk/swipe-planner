@@ -33,3 +33,6 @@
 - [x] Mobile-first responsive design
 - [x] Touch gesture optimization
 - [x] Trading card aesthetic
+
+## Bug Fixes
+- [x] Add developer/demo mode to bypass login
