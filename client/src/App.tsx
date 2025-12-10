@@ -4,35 +4,39 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
+import { MobileNav } from "./components/MobileNav";
+import Swipe from "./pages/Swipe";
+import History from "./pages/History";
+import Favorites from "./pages/Favorites";
+import Collection from "./pages/Collection";
+import Groups from "./pages/Groups";
+import Notifications from "./pages/Notifications";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path="/" component={Swipe} />
+      <Route path="/history" component={History} />
+      <Route path="/favorites" component={Favorites} />
+      <Route path="/collection" component={Collection} />
+      <Route path="/groups" component={Groups} />
+      <Route path="/notifications" component={Notifications} />
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
-          <Toaster />
-          <Router />
+          <Toaster position="top-center" />
+          <div className="pb-20">
+            <Router />
+          </div>
+          <MobileNav />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
