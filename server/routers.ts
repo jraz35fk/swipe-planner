@@ -27,9 +27,13 @@ export const appRouter = router({
       .input(z.object({ id: z.string() }))
       .query(async ({ input }) => getPlaceById(input.id)),
     
-    getForSwiping: protectedProcedure
+    getForSwiping: publicProcedure
       .input(z.object({ limit: z.number().optional() }).optional())
       .query(async ({ ctx, input }) => {
+        // For demo mode (no user), return random places without filtering
+        if (!ctx.user) {
+          return getRandomPlaces([], input?.limit || 10);
+        }
         const swipedIds = await db.getSwipedPlaceIds(ctx.user.id);
         return getRandomPlaces(swipedIds, input?.limit || 10);
       }),

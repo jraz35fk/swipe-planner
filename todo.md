@@ -36,3 +36,5 @@
 
 ## Bug Fixes
 - [x] Add developer/demo mode to bypass login
+- [ ] Fix demo mode not persisting after click
+- [ ] Push project to GitHub
